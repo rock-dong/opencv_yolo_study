@@ -1,0 +1,10 @@
+source      rkisp /dev/video0 1280x960 via v4l2-ctl
+model       yolov8n
+frames      120 processed, 244 read, 120 dropped (live sources keep the newest frame)
+first frame 0.16 s after start
+throughput  15.3 frames/s (first to last frame, 7.8 s)
+read_ms      n=115  median=  36.36 ms  p95=  46.28 ms
+prep_ms      n=115  median=  10.84 ms  p95=  16.21 ms
+npu_ms       n=115  median= 102.63 ms  p95= 114.46 ms
+post_ms      n=115  median=  13.30 ms  p95=  24.99 ms
+latency_ms   n=115  median= 181.22 ms  p95= 205.58 ms

@@ -1,9 +1,16 @@
 # Raw YUV captures (large; GitHub rejects files over 100 MB)
 *.yuv
 
-# Personal camera test shots (they show a face and a room); this repo is public
+# Personal camera test shots and recordings (they show a face and a room); this repo is public.
+# Exact paths on purpose: the other files next to them (CSV, summary.txt) stay in the repo.
 /my_notes/first.jpg
 /my_notes/ov8858.jpg
+/my_notes/l10/mipi.mp4
+/my_notes/l10/mipi/first.jpg
+/my_notes/l10/mipi/last.jpg
+/my_notes/l10/usb.mp4
+/my_notes/l10/usb/first.jpg
+/my_notes/l10/usb/last.jpg
 
 # ONNX and PyTorch models: rebuilt or downloaded by host/build_models.sh
 /host/models/*.onnx

@@ -1,0 +1,10 @@
+source      uvcvideo /dev/video9 via cv2.CAP_V4L2
+model       yolov8n
+frames      146 processed, 238 read, 88 dropped (live sources keep the newest frame)
+first frame 0.32 s after start
+throughput  19.0 frames/s (first to last frame, 7.6 s)
+read_ms      n=141  median=  33.38 ms  p95=  37.09 ms
+prep_ms      n=141  median=   4.31 ms  p95=   7.77 ms
+npu_ms       n=141  median=  73.76 ms  p95=  98.06 ms
+post_ms      n=141  median=  15.94 ms  p95=  34.53 ms
+latency_ms   n=141  median= 156.10 ms  p95= 184.91 ms
