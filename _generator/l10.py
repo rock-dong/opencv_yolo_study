@@ -4,12 +4,16 @@ from lib import *
 # bar carries a text label; waiting is a hatched bar with a dashed outline and the word "wait".
 CPU_STROKE, CPU_FILL = LAYER['app'][0], LAYER['app'][1]
 NPU_STROKE, NPU_FILL = LAYER['hw'][0], LAYER['hw'][1]
-WAIT_HATCH = ('<defs><pattern id="l10-wait" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
-              '<rect width="7" height="7" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#9ca3af" stroke-width="2.2"/>'
-              '</pattern></defs>')
+def _hatch(pid):
+    return (f'<defs><pattern id="{pid}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+            '<rect width="7" height="7" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#9ca3af" stroke-width="2.2"/>'
+            '</pattern></defs>')
 
 
-def _bar(f, x0, k, y, a, b, kind, label=''):
+WAIT_HATCH = _hatch('l10-wait')
+
+
+def _bar(f, x0, k, y, a, b, kind, label='', pat='l10-wait'):
     x, w = x0 + a * k, (b - a) * k
     if kind == 'cpu':
         f.rect(x, y, w, 24, CPU_STROKE, CPU_FILL, 3, 1.5)
@@ -18,7 +22,7 @@ def _bar(f, x0, k, y, a, b, kind, label=''):
         f.rect(x, y, w, 24, NPU_STROKE, NPU_FILL, 3, 1.5)
         f.text(x + w / 2, y + 16, label, 11.5, BLACK, 700, 'middle')
     else:
-        f.rect(x, y, w, 24, NPU_STROKE, 'url(#l10-wait)', 3, 1.3, '4 3')
+        f.rect(x, y, w, 24, NPU_STROKE, f'url(#{pat})', 3, 1.3, '4 3')
         f.text(x + w / 2, y + 16, 'wait', 11, BLACK, 600, 'middle', halo=True)
 
 
@@ -116,7 +120,128 @@ def figure():
     return f.html()
 
 
+def figure_reorder():
+    f = Fig('l10b', 692, 'Why the results are put back in frame order: two workers can finish out of order',
+            'Top: two consecutive frames, number 10 and 11, on the two workers. Worker 1 has the busy scene number 10, whose post-process '
+            'is long. Worker 2 has the empty frame number 11, whose post-process is short. Both use the NPU one after the other, but '
+            'number 11 reaches the output queue first and number 10 second. Bottom: three snapshots of the reorder buffer in the main '
+            'thread. First number 11 arrives and is held back because the counter nxt waits for number 10. Then number 10 arrives, and '
+            'numbers 10 and 11 are handed to draw, show and record in this order. The code of results() and the effect of not '
+            'reordering are shown below the snapshots.')
+    f.add(_hatch('l10b-wait'))
+    X0, K = 150, 6
+    f.text(14, 24, 'Two consecutive frames on the two workers (schematic, time in ms)', 13.5, INK, 700)
+    f.text(14, 43, '#10 and #11 are sequence numbers: a worker stamps one on every frame it takes from the input queue (under a lock).',
+           12, MUTED)
+    f.text(14, 60, '#10 is a busy scene (15 people → long NMS); #11 is an empty frame (0 boxes → the post-process is fast).', 12, MUTED)
+    y1, y2, y3, yq = 78, 112, 146, 192
+    for name, y, col, wt in (('worker 1', y1, MUTED, 400), ('worker 2', y2, MUTED, 400), ('NPU core', y3, INK, 700)):
+        f.text(140, y + 17, name, 12, col, wt, 'end')
+    f.rect(X0, y3, 125 * K, 24, NPU_STROKE, '#f5f6f8', 3, 1)
+    P_ = 'l10b-wait'
+    _bar(f, X0, K, y1, 0, 12, 'cpu', 'pre #10')
+    _bar(f, X0, K, y1, 12, 52, 'npu', 'NPU #10')
+    _bar(f, X0, K, y1, 52, 112, 'cpu', 'post #10 · long NMS')
+    _bar(f, X0, K, y2, 6, 18, 'cpu', 'pre #11')
+    _bar(f, X0, K, y2, 18, 52, 'wait', pat=P_)
+    _bar(f, X0, K, y2, 52, 92, 'npu', 'NPU #11')
+    _bar(f, X0, K, y2, 92, 100, 'cpu', 'post')
+    _bar(f, X0, K, y3, 12, 52, 'npu', '#10')
+    _bar(f, X0, K, y3, 52, 92, 'npu', '#11')
+    x11, x10 = X0 + 100 * K, X0 + 112 * K
+    f.line(x11, y2 + 24, x11, yq, MUTED, 1.5, '4 3')
+    f.line(x10, y1 + 24, x10, yq, MUTED, 1.5, '4 3')
+    f.text(140, yq + 17, 'outq (arrivals)', 12, INK, 700, 'end')
+    for x, txt in ((x11, '1st  #11'), (x10, '2nd  #10')):
+        f.rect(x - 32, yq, 64, 26, INK, '#ffffff', 5, 2)
+        f.text(x, yq + 17.5, txt, 12, BLACK, 700, 'middle')
+    f.text(x11 - 44, yq + 17.5, 'the results reach outq as #11, then #10: out of order', 12.5, VERM, 700, 'end')
+    ya = 236
+    for ms in range(0, 121, 20):
+        f.line(X0 + ms * K, ya - 4, X0 + ms * K, ya + 2, MUTED, 1.2)
+        f.text(X0 + ms * K, ya + 16, '%d ms' % ms, 11, MUTED, 400, 'middle')
+    # the reorder buffer in the main thread
+    f.line(10, 268, 990, 268, '#e2e8f0', 1.5, '3 4')
+    f.text(14, 292, 'What the main thread does with them: the reorder buffer (a dictionary pending and a counter nxt)', 13.5, INK, 700)
+    cy, ch, cw = 308, 192, 308
+
+    def card(i, title, sub):
+        x = (14, 346, 678)[i - 1]
+        f.rect(x, cy, cw, ch, CPU_STROKE, '#f1f7fc', 9, 2)
+        f.badge(x + 22, cy + 24, i)
+        f.text(x + 42, cy + 29, title, 13, INK, 700)
+        f._fit(title, 13, cw - 54, True)
+        f.text(x + 16, cy + 52, sub, 11.5, MUTED, 400, mono=False)
+        return x
+
+    def slot(x, y, seq, state):
+        if state == 'held':
+            f.rect(x, y, 84, 46, CPU_STROKE, CPU_FILL, 5, 1.8)
+            word = 'result'
+        elif state == 'missing':
+            f.rect(x, y, 84, 46, INK, '#ffffff', 5, 1.8, '5 3')
+            word = 'missing'
+        else:
+            f.rect(x, y, 84, 46, '#94a3b8', '#ffffff', 5, 1.2, '2 3')
+            word = 'not yet'
+        f.text(x + 42, y + 20, '#%d' % seq, 13, BLACK if state != 'empty' else MUTED, 700, 'middle')
+        f.text(x + 42, y + 37, word, 11.5, BLACK if state != 'empty' else MUTED, 600 if state != 'empty' else 400, 'middle')
+
+    def nxt(x, text):
+        f.add(f'<path d="M{x + 42} {cy + 120} l-7 9 h14 Z" fill="{BLACK}"/>')
+        f.text(x + 54, cy + 129, text, 12, BLACK, 700)
+
+    for i, (title, sub, states, nx, out1, out2) in enumerate((
+            ('t = 100 ms: #11 arrives first', 'pending[11] = result', ('missing', 'held', 'empty'), 'nxt = 10: waiting for #10',
+             'yield: nothing yet', '#11 is held back, because #10 is not here'),
+            ('t = 112 ms: #10 arrives', 'pending[10] = result', ('held', 'held', 'empty'), 'nxt = 10 → 11 → 12',
+             'yield: #10, then #11', 'both leave in frame order, pending is empty')), 1):
+        x = card(i, title, sub)
+        for k, st in enumerate(states):
+            slot(x + 16 + k * 94, cy + 64, 10 + k, st)
+        nxt(x + 16, nx)
+        f.text(x + 16, cy + 158, out1, 13, INK, 700)
+        f.text(x + 16, cy + 177, out2, 11.5, MUTED)
+    x = card(3, 'What draw · show · record gets', 'the frames always come in frame order')
+    for k, txt in enumerate(('#10', '#11')):
+        f.rect(x + 16 + k * 120, cy + 64, 84, 46, INK, '#ffffff', 5, 2)
+        f.text(x + 58 + k * 120, cy + 92, txt, 14, BLACK, 700, 'middle')
+    f.arrow([(x + 102, cy + 87), (x + 134, cy + 87)], 'data')
+    f.text(x + 16 + 240 + 6, cy + 92, '…', 16, MUTED, 700)
+    f.text(x + 16, cy + 158, 'cost: #11 waited 12 ms', 13, INK, 700)
+    f.text(x + 16, cy + 177, 'its latency includes the time held back', 11.5, MUTED)
+    # code and the "without" box
+    yc, hc = 516, 124
+    f.rect(14, yc, 600, hc, CPU_STROKE, '#ffffff', 9, 2)
+    f.text(28, yc + 24, 'results() in py/pipeline.py (simplified)', 12.5, INK, 700)
+    code = ('pending[seq] = res          # park the result under its number',
+            'while nxt in pending:       # is the next frame in line here?',
+            '    res = pending.pop(nxt)  # yes: take it out ...',
+            '    nxt += 1',
+            '    yield res               # ... and hand it to draw · show')
+    for k, ln in enumerate(code):
+        f._fit(ln, 12.5, 570, False, True)
+        f.text(28, yc + 46 + k * 18, ln, 12.5, BLACK, 400, mono=True)
+    f.rect(634, yc, 352, hc, VERM, '#ffffff', 9, 2, '6 4')
+    f.text(650, yc + 24, 'Without the reorder buffer', 12.5, INK, 700)
+    for k, ln in enumerate(('draw · show would get #11, then #10:', '• the picture jumps back one frame',
+                            '• the recorded video has its frames', '   in the wrong order')):
+        f._fit(ln, 12, 320)
+        f.text(650, yc + 48 + k * 19, ln, 12, MUTED if k else BLACK, 400 if k else 600)
+    lx, ly = 14, 664
+    for stroke, fill, dash, txt in ((CPU_STROKE, CPU_FILL, None, 'CPU (light)'),
+                                    (NPU_STROKE, NPU_FILL, None, 'NPU (darker grey)'),
+                                    (NPU_STROKE, 'url(#l10b-wait)', '4 3', 'wait (hatched, dashed)'),
+                                    (CPU_STROKE, CPU_FILL, None, 'result held in pending (solid, "result")'),
+                                    (INK, '#ffffff', '5 3', 'not here yet (dashed, "missing")')):
+        f.rect(lx, ly, 26, 16, stroke, fill, 3, 1.5, dash)
+        f.text(lx + 34, ly + 12.5, txt, 12, MUTED)
+        lx += 34 + tw(txt, 12) + 22
+    return f.html()
+
+
 FIGURE = figure()
+FIGURE_REORDER = figure_reorder()
 
 
 LAB = dict(
@@ -140,6 +265,16 @@ LAB = dict(
           'worker never waits for another worker\'s CPU stage, only for the NPU. '
           'RKNNLite releases Python\'s GIL while the NPU runs (a Python busy loop kept 90% of its speed next to an inference thread), so threads are enough; '
           'no multiprocessing needed. Each worker has its own context because one RKNN context must not be used by two threads at once.'),
+        '<span id="fig-reorder"></span>',
+        P('<b>Why does the figure have a reorder box?</b> A worker stamps every frame with a sequence number <code>seq</code> when it takes the frame from the input queue, '
+          'under a lock, so the number is the capture order. Two workers do not always finish in that order: if #10 is a busy scene (a long NMS), or its worker is '
+          'preempted 抢占 by the OS or waits for the GIL, the empty frame #11 can be ready first. Draw, show and record still need #10 before #11. '
+          '<code>results()</code> therefore parks each result in a dictionary <code>pending</code> and hands out a result only when the next number <code>nxt</code> is there. '
+          'In the recorded runs the post-process took 13 ms (median) and 44 ms at most, less than the gap between two NPU jobs (about 60 ms), so a swap needs an extra stall; '
+          'the buffer is a safety net, and it costs nothing when the results arrive in order.'),
+        READ('Top: two consecutive frames on the two workers (schematic, same bar styles as above). The two chips at the bottom show the order in which the results reach '
+             '<code>outq</code>. Below: three snapshots of the reorder buffer, the code, and what happens without it.'),
+        FIGURE_REORDER,
         BOX('tip', 'Throughput or latency: more workers is not always better',
             P('Measured with the OV8858 at 1280×960 (Python, hands-on step 1):')
             + TABLE(['workers', 'frames/s', 'latency (median)'], [['1', '11.9', '139 ms'], ['2', '15.1–15.3', '183 ms'], ['3', '15.8', '236 ms']])
@@ -148,6 +283,7 @@ LAB = dict(
         KEYWORDS(['<b>throughput</b>: results per second. <b>latency</b>: delay of one frame from capture to result. They are different goals.',
                   '<b>GIL</b> (global interpreter lock): lets only one Python thread run Python code at a time; C code such as the NPU call can release it.',
                   '<b>worker</b>: a thread with its own RKNN context that runs prepare → NPU → post for one frame at a time.',
+                  '<b>reorder buffer</b>: the dictionary <code>pending</code> and the counter <code>nxt</code> in <code>results()</code>; a result that arrives early waits there until all earlier frames have been handed out.',
                   '<b>drop policy</b>: for live sources the queue keeps only the newest frame, so a slow detector skips frames instead of falling behind.'])),
     steps=(
         STEP(1, 'Measure 1, 2 and 3 workers on the OV8858',
