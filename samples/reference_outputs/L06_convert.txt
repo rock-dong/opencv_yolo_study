@@ -1,0 +1,28 @@
+$ ~/claude_lab_venvs/rknn150/bin/python host/convert.py host/models/yolov5s_relu.onnx --out app/models/yolov5s_relu_rk3566_i8.rknn
+[1;33mW[0m [1;33m__init__: rknn-toolkit2 version: 1.5.0+1fa95b5c[0m
+--> build quant=i8 calibration_images=20
+[1;33mW[0m [1;33mbuild: The default input dtype of 'images' is changed from 'float32' to 'int8' in rknn model for performance!
+                       Please take care of this change when deploy rknn model with Runtime API![0m
+[1;33mW[0m [1;33mbuild: The default output dtype of 'output' is changed from 'float32' to 'int8' in rknn model for performance!
+                      Please take care of this change when deploy rknn model with Runtime API![0m
+[1;33mW[0m [1;33mbuild: The default output dtype of '283' is changed from 'float32' to 'int8' in rknn model for performance!
+                      Please take care of this change when deploy rknn model with Runtime API![0m
+[1;33mW[0m [1;33mbuild: The default output dtype of '285' is changed from 'float32' to 'int8' in rknn model for performance!
+                      Please take care of this change when deploy rknn model with Runtime API![0m
+--> wrote /tmp/y5.rknn 7641344 bytes
+
+$ od -An -tu4 -j8 -N4 <file>   # RKNN format version field
+toolkit 1.5.0 output: v4
+toolkit 1.5.2 output: v6 (rknn-toolkit2-1.5.2 examples and our 1.5.2 build)
+vendor 2026 archive resnet18_for_rk3566_rk3568.rknn: v6
+vendor rknpu2 1.5.0 yolov5s-640-640.rknn: v4
+
+# a v6 model on the board (vendor 2026 archive resnet18, or anything built with toolkit >= 1.5.2)
+$ python3 -c "from rknnlite.api import RKNNLite; r=RKNNLite(); r.load_rknn('resnet18_for_rk3566_rk3568.rknn'); print(r.init_runtime())"
+I RKNN: [10:02:22.181] RKNN Runtime Information: librknnrt version: 1.5.0 (e6fe0c678@2023-05-25T08:09:20)
+I RKNN: [10:02:22.182] RKNN Driver Information: version: 0.8.2
+E RKNN: [10:02:22.182] 6, 4
+E RKNN: [10:02:22.182] Invalid RKNN model version 6
+E RKNN: [10:02:22.182] rknn_init, load model failed!
+E Catch exception when init runtime!
+Exception: RKNN init failed. error code: RKNN_ERR_MODEL_INVALID

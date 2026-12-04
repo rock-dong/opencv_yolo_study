@@ -1,0 +1,15 @@
+$ QT_QPA_PLATFORM=offscreen python3 py/qt_hello.py --screenshot results/l11/hello.png --quit-after 2.5
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+saved results/l11/hello.png | ticks 25 | progress 100 | worker done in its own thread
+
+$ QT_QPA_PLATFORM=offscreen python3 py/qt_yolo.py --source assets/test.mp4 --size 1280x720 --autostart --seconds 9 --screenshot results/l11/gui.png
+This plugin does not support propagateSizeHints()
+I RKNN: [11:26:00.514] RKNN Runtime Information: librknnrt version: 1.5.0 (e6fe0c678@2023-05-25T08:09:20)
+I RKNN: [11:26:00.515] RKNN Driver Information: version: 0.8.2
+I RKNN: [11:26:00.516] RKNN Model Information: version: 4, toolkit version: 1.5.0+1fa95b5c(compiler version: 1.5.0 (e6fe0c678@2023-05-25T16:15:03)), target: RKNPU lite, target platform: rk3566, framework name: ONNX, framework layout: NCHW, model inference type: static_shape
+I RKNN: [11:26:00.921] RKNN Runtime Information: librknnrt version: 1.5.0 (e6fe0c678@2023-05-25T08:09:20)
+I RKNN: [11:26:00.921] RKNN Driver Information: version: 0.8.2
+I RKNN: [11:26:00.922] RKNN Model Information: version: 4, toolkit version: 1.5.0+1fa95b5c(compiler version: 1.5.0 (e6fe0c678@2023-05-25T16:15:03)), target: RKNPU lite, target platform: rk3566, framework name: ONNX, framework layout: NCHW, model inference type: static_shape
+saved results/l11/gui.png | frames shown 98 | file test.mp4 via mppvideodec | 13.3 fps | NPU 96 ms | latency 224 ms | dropped 18
+

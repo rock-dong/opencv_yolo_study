@@ -1,0 +1,25 @@
+# Raw YUV captures (large; GitHub rejects files over 100 MB)
+*.yuv
+
+# Personal camera test shots (they show a face and a room); this repo is public
+/my_notes/first.jpg
+/my_notes/ov8858.jpg
+
+# ONNX and PyTorch models: rebuilt or downloaded by host/build_models.sh
+/host/models/*.onnx
+/host/models/*.pt
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# draw.io temporary and backup files
+.$*.dtmp
+.$*.bkp
+
+# Editor and OS files
+.vscode/
+*.code-workspace
+Thumbs.db
+desktop.ini
+.DS_Store

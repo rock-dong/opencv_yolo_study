@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude YOLO labs · RK3566 LubanCat-0W</title><link rel="stylesheet" href="course.css"></head><body>
+<header class="top"><div class="wrap"><div class="kicker">Claude YOLO labs · course map</div>
+<h1>YOLO, OpenCV and the RK3566 NPU — on this board, with this SDK</h1>
+<div class="sub">LubanCat-0W · OV8858 + USB camera · Ubuntu 20.04 · OpenCV 4.2 · librknnrt 1.5.0 · MPP/RGA · Qt 5.12 · 从图片到实时检测</div>
+</div></header><main><div class="wrap">
+<section><h2>What you will be able to do 学习目标</h2><ul>
+<li>Run YOLOv5s and YOLOv8n on the NPU on photos, MP4 files, a live stream pushed from the PC, the OV8858 camera and a USB camera — in Python and in C++.</li>
+<li>Convert your own ONNX model for this board (the right toolkit version, calibration, cutting the head) and write its decoder.</li>
+<li>Use OpenCV with the board's hardware: VPU decode/encode through GStreamer, ISP camera frames, and know the traps.</li>
+<li>Build a Qt GUI (PyQt5 and C++ Widgets) that shows live detections on the HDMI desktop.</li>
+</ul></section>
+<section><h2>How to use this course 使用方法</h2><ul>
+<li>Do the labs in order. Each page: goal → outline → just-enough background → hands-on steps with the <b>output captured on this board</b> → tips → questions → interview corner → done-when.</li>
+<li>Labels: <span class="lbl wsl">WSL</span> type in WSL on the PC · <span class="lbl board">BOARD</span> ssh or serial, in <code>~/claude-lab/app</code> ·
+<span class="lbl desk">BOARD DESKTOP</span> opens a window on the HDMI screen (from ssh the scripts set <code>DISPLAY=:0</code>) · <span class="lbl out">OUTPUT</span> what you should see.</li>
+<li>All code is in <code>app/</code> (copied to the board by <code>host/deploy.sh</code>); PC-side tools in <code>host/</code>. Nothing in the kernel, NPU driver or NPU runtime is changed.</li>
+<li>Stuck, or your output differs? Ask your teacher agent; it reads <a href="TEACHER_GUIDE.md">TEACHER_GUIDE.md</a> (verified facts and known traps).</li>
+</ul></section>
+<section><h2>Versions that decide everything 版本</h2>
+<table><tr><th>Board (LubanCat-0W, RK3566)</th><th>PC (WSL Ubuntu 20.04, Python 3.8)</th></tr>
+<tr><td>kernel 4.19.232 (#31 vendor or #32 single-planar patch) · RKNPU driver 0.8.2 · <b>librknnrt 1.5.0</b> · rknn_toolkit_lite2 1.5.2 · Python 3.8.10 ·
+OpenCV 4.2.0 (FFmpeg, GStreamer 1.16.2, V4L2, GTK) · NumPy 1.17.4 · gstreamer1.0-rockchip (mppvideodec, mpph264enc) · FFmpeg 4.2.4 with h264_rkmpp ·
+Qt 5.12.8 + PyQt5 5.14.1 · gcc 9.4 · CMake 3.16</td>
+<td><b>rknn-toolkit2 1.5.0</b> (venv <code>rknn150</code>, writes RKNN format v4) · ultralytics 8.4 + torch 2.4.1 CPU (venv <code>yolo_export</code>) ·
+static ffmpeg 4.2.2 (venv <code>tools</code>). Toolkit 1.5.2 / 1.6.0 / 2.3.2 from the local archives write format v6, which this board rejects.</td></tr></table></section>
+<section><h2>Learning path 学习路线</h2>
+<pre class="diag">
+ L00 setup ─► L01 images ─► L02 video decode ─► L03 cameras ─► L04 NPU (Python) ─► L05 NPU (C API)
+                                                                                         │
+ L13 demo + review ◄─ L12 C++ + Qt ◄─ L11 Qt (PyQt5) ◄─ L10 live camera ◄─ L09 files + streams ◄─ L08 YOLOv8 ◄─ L07 YOLOv5 ◄─ L06 convert
+</pre></section>
+<section><h2>Labs</h2><div class="grid"><a class="card" href="L00_setup.html"><div class="n">LAB 00</div><h3>Setup: what runs where, and which versions must match</h3><p>环境准备：PC 与开发板的分工、版本匹配、安装与部署</p><p style="margin-top:6px"><b>Topics:</b> version chain · venvs · board packages · deploy</p></a><a class="card" href="L01_images.html"><div class="n">LAB 01</div><h3>OpenCV images: arrays, colour order, resize and letterbox</h3><p>OpenCV 图像基础：数组、BGR、缩放与 letterbox 预处理</p><p style="margin-top:6px"><b>Topics:</b> ndarray · BGR/RGB · resize · letterbox</p></a><a class="card" href="L02_video_decode.html"><div class="n">LAB 02</div><h3>Video files: which decoder path works on this board</h3><p>视频解码：在这块板上哪条路径可用、多快、占多少 CPU</p><p style="margin-top:6px"><b>Topics:</b> VPU decode · NV12 · GStreamer vs FFmpeg · 2 traps</p></a><a class="card" href="L03_cameras.html"><div class="n">LAB 03</div><h3>Cameras: OV8858 through the ISP, and a USB camera</h3><p>摄像头：OV8858（经 ISP）与 USB 摄像头，三种读取方式对比</p><p style="margin-top:6px"><b>Topics:</b> rkisp vs UVC · MPLANE · buffer count · 3A warm-up</p></a><a class="card" href="L04_npu_python.html"><div class="n">LAB 04</div><h3>First NPU program: RKNNLite, a known answer, and timing</h3><p>第一个 NPU 程序：RKNNLite 推理、已知答案与计时</p><p style="margin-top:6px"><b>Topics:</b> RKNNLite · top-5 · timing · model format v4/v6</p></a><a class="card" href="L05_rknn_c_api.html"><div class="n">LAB 05</div><h3>The RKNN C API: tensors, quantization and where the milliseconds go</h3><p>RKNN C API：张量属性、量化参数与时间分解</p><p style="margin-top:6px"><b>Topics:</b> C API · tensor attrs · int8 zp/scale · want_float</p></a><a class="card" href="L06_convert.html"><div class="n">LAB 06</div><h3>Model conversion on WSL: ONNX → quantized RKNN for this runtime</h3><p>模型转换：在 WSL 上把 ONNX 量化为与板端运行库匹配的 RKNN</p><p style="margin-top:6px"><b>Topics:</b> rknn-toolkit2 1.5.0 · calibration · mean/std</p></a><a class="card" href="L07_yolov5.html"><div class="n">LAB 07</div><h3>YOLOv5 on a photo: anchors, sigmoid, thresholds and NMS</h3><p>YOLOv5：锚框解码、sigmoid、阈值与非极大值抑制</p><p style="margin-top:6px"><b>Topics:</b> anchors · sigmoid in/out of model · conf · NMS</p></a><a class="card" href="L08_yolov8.html"><div class="n">LAB 08</div><h3>YOLOv8: export, cut the tail, decode DFL boxes</h3><p>YOLOv8：导出、裁剪尾部、DFL 解码</p><p style="margin-top:6px"><b>Topics:</b> ultralytics export · cut the tail · DFL</p></a><a class="card" href="L09_streams.html"><div class="n">LAB 09</div><h3>MP4 files and live streams: decode, detect, record, re-stream</h3><p>MP4 文件与实时流：硬件解码、检测、录制与推流</p><p style="margin-top:6px"><b>Topics:</b> record (mpph264enc) · UDP push from PC · IDR/GOP · latency</p></a><a class="card" href="L10_live_camera.html"><div class="n">LAB 10</div><h3>Live camera detection: threads, throughput and latency</h3><p>实时摄像头检测：多线程流水线、吞吐与延迟</p><p style="margin-top:6px"><b>Topics:</b> threads · workers · throughput vs latency · HDMI</p></a><a class="card" href="L11_qt_python.html"><div class="n">LAB 11</div><h3>Qt basics with PyQt5, then a YOLO monitor</h3><p>Qt 基础（PyQt5）与 YOLO 监视界面</p><p style="margin-top:6px"><b>Topics:</b> PyQt5 · signals/slots · QThread · QImage</p></a><a class="card" href="L12_cpp.html"><div class="n">LAB 12</div><h3>The C++ track: OpenCV C++, RKNN C API, Qt Widgets, CMake on the board</h3><p>C++ 路线：OpenCV C++ + RKNN C API + Qt，在板上用 CMake 编译</p><p style="margin-top:6px"><b>Topics:</b> CMake on board · int8 decode · Qt Widgets C++</p></a><a class="card" href="L13_final_demo.html"><div class="n">LAB 13</div><h3>Final demo, review and interview</h3><p>综合演示、复盘与面试</p><p style="margin-top:6px"><b>Topics:</b> rehearsal · live demo · review · interview</p></a></div></section>
+<section><h2>Measured on this board (summary) 实测</h2>
+<table><tr><th>What</th><th>Python</th><th>C++</th></tr>
+<tr><td>YOLOv8n NPU run (PERF_RUN, int8 640×640)</td><td colspan="2">37–40 ms (YOLOv5s 48 ms, ResNet18 11 ms)</td></tr>
+<tr><td>1080p H.264 MP4 decoded to 1280×720, YOLOv8n, 2 workers</td><td>17.3–17.7 fps</td><td>21.9–22.2 fps</td></tr>
+<tr><td>OV8858 1280×960, YOLOv8n, 2 workers (fps / median latency)</td><td>15.1 fps / 183 ms</td><td>20.7 fps / 139 ms</td></tr>
+<tr><td>UDP MPEG-TS stream (720p), 2 workers</td><td>16.4 fps (pushed from the PC) – 17.0 fps (loopback) / ~155 ms</td><td>—</td></tr></table></section>
+<section><h2>Files 文件</h2><ul class="files">
+<li><code>app/py/</code> Python: <code>detect.py</code> (any source), <code>sources.py</code>, <code>pipeline.py</code>, <code>yolo.py</code>, <code>npu.py</code>, <code>common.py</code>, lab scripts, <code>qt_hello.py</code>, <code>qt_yolo.py</code></li>
+<li><code>app/c/rknn_info.c</code> (C API tour) · <code>app/cpp/</code> (CMake: <code>yolo_cpp</code>, <code>qt_yolo_cpp</code>) · <code>app/include/rknn_api.h</code> (rknpu2 1.5.0)</li>
+<li><code>app/models/</code> four RKNN v4 models + <code>SHA256SUMS</code> · <code>app/assets/</code> photos, <code>test.mp4</code> (vendor), <code>test_live.mp4</code> (GOP 24), labels</li>
+<li><code>app/scripts/</code> <code>check_board.sh</code>, <code>loopback_stream.sh</code>, <code>rehearse.sh</code>, <code>capture_reference.sh</code> · <code>app/pkgs/</code> lite2 1.5.2 wheel</li>
+<li><code>host/</code> (WSL) <code>setup_venvs.sh</code>, <code>build_models.sh</code>, <code>convert.py</code>, <code>cut_onnx.py</code>, <code>deploy.sh</code>, <code>push_stream.sh</code>, <code>calib/</code>, <code>models/</code></li>
+<li><code>samples/reference_outputs/</code> the captured outputs shown on the pages · <code>samples/board_cmds/</code> every command of every lab as a shell file · <code>samples/images/</code></li>
+<li><code>TEACHER_GUIDE.md</code> verified facts, traps, incidents · <code>AGENTS.md</code> rules for agents · <code>my_notes/</code> yours</li>
+</ul></section>
+</div></main></body></html>

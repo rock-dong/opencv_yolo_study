@@ -1,0 +1,10 @@
+source      file test.mp4 via mppvideodec
+model       yolov8n
+frames      240 processed, 240 read, 0 dropped (live sources keep the newest frame)
+first frame 0.24 s after start
+throughput  17.4 frames/s (first to last frame, 13.7 s)
+read_ms      n=235  median=  29.74 ms  p95=  39.78 ms
+prep_ms      n=235  median=   9.62 ms  p95=  15.42 ms
+npu_ms       n=235  median=  94.20 ms  p95= 101.78 ms
+post_ms      n=235  median=   8.51 ms  p95=  24.62 ms
+latency_ms   n=235  median= 399.78 ms  p95= 446.54 ms

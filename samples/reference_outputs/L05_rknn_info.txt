@@ -1,0 +1,53 @@
+$ ./build/rknn_info models/yolov8n_cut_rk3566_i8.rknn 50
+model models/yolov8n_cut_rk3566_i8.rknn (3513756 bytes, RKNN format v4)
+runtime 1.5.0 (e6fe0c678@2023-05-25T08:09:20) | driver 0.8.2
+memory: weights 3.1 MB, internal 2.7 MB, total DMA 9.6 MB
+inputs 1, outputs 6
+  in [0] images                                   dims=1x640x640x3    fmt=NHWC  type=INT8    qnt=AFFINE   zp=-128 scale=0.003922 size=1228800 stride_size=1228800
+  out[0] /model.22/cv2.0/cv2.0.2/Conv_output_0    dims=1x64x80x80     fmt=NCHW  type=INT8    qnt=AFFINE   zp=-58  scale=0.117659 size=409600 stride_size=409600
+  out[1] /model.22/cv3.0/cv3.0.2/Conv_output_0    dims=1x80x80x80     fmt=NCHW  type=INT8    qnt=AFFINE   zp=117  scale=0.127868 size=512000 stride_size=512000
+  out[2] /model.22/cv2.1/cv2.1.2/Conv_output_0    dims=1x64x40x40     fmt=NCHW  type=INT8    qnt=AFFINE   zp=-45  scale=0.093747 size=102400 stride_size=102400
+  out[3] /model.22/cv3.1/cv3.1.2/Conv_output_0    dims=1x80x40x40     fmt=NCHW  type=INT8    qnt=AFFINE   zp=115  scale=0.201024 size=128000 stride_size=128000
+  out[4] /model.22/cv2.2/cv2.2.2/Conv_output_0    dims=1x64x20x20     fmt=NCHW  type=INT8    qnt=AFFINE   zp=-34  scale=0.083036 size=25600 stride_size=30720
+  out[5] /model.22/cv3.2/cv3.2.2/Conv_output_0    dims=1x80x20x20     fmt=NCHW  type=INT8    qnt=AFFINE   zp=108  scale=0.226542 size=32000 stride_size=38400
+timing 50 runs (zero input):
+  want_float=1  set+run+get median 63.95 ms (p95 69.78) | NPU run_duration median 39.25 ms
+  want_float=0  set+run+get median 46.80 ms (p95 47.12) | NPU run_duration median 39.94 ms
+
+$ ./build/rknn_info models/yolov5s_relu_rk3566_i8.rknn 50
+model models/yolov5s_relu_rk3566_i8.rknn (7641344 bytes, RKNN format v4)
+runtime 1.5.0 (e6fe0c678@2023-05-25T08:09:20) | driver 0.8.2
+memory: weights 7.0 MB, internal 5.9 MB, total DMA 16.6 MB
+inputs 1, outputs 3
+  in [0] images                                   dims=1x640x640x3    fmt=NHWC  type=INT8    qnt=AFFINE   zp=-128 scale=0.003922 size=1228800 stride_size=1228800
+  out[0] output                                   dims=1x255x80x80    fmt=NCHW  type=INT8    qnt=AFFINE   zp=-128 scale=0.003922 size=1632000 stride_size=1638400
+  out[1] 283                                      dims=1x255x40x40    fmt=NCHW  type=INT8    qnt=AFFINE   zp=-128 scale=0.003922 size=408000 stride_size=409600
+  out[2] 285                                      dims=1x255x20x20    fmt=NCHW  type=INT8    qnt=AFFINE   zp=-128 scale=0.003922 size=102000 stride_size=122880
+timing 50 runs (zero input):
+  want_float=1  set+run+get median 67.10 ms (p95 67.78) | NPU run_duration median 48.22 ms
+  want_float=0  set+run+get median 56.14 ms (p95 56.30) | NPU run_duration median 48.49 ms
+
+$ ./build/rknn_info models/yolov5s_demo150_rk3566.rknn 50
+model models/yolov5s_demo150_rk3566.rknn (7624064 bytes, RKNN format v4)
+runtime 1.5.0 (e6fe0c678@2023-05-25T08:09:20) | driver 0.8.2
+memory: weights 7.0 MB, internal 5.9 MB, total DMA 16.5 MB
+inputs 1, outputs 3
+  in [0] images                                   dims=1x640x640x3    fmt=NHWC  type=INT8    qnt=AFFINE   zp=-128 scale=0.003922 size=1228800 stride_size=1228800
+  out[0] 269                                      dims=1x255x80x80    fmt=NCHW  type=INT8    qnt=AFFINE   zp=83   scale=0.093136 size=1632000 stride_size=1638400
+  out[1] 271                                      dims=1x255x40x40    fmt=NCHW  type=INT8    qnt=AFFINE   zp=48   scale=0.089854 size=408000 stride_size=409600
+  out[2] 273                                      dims=1x255x20x20    fmt=NCHW  type=INT8    qnt=AFFINE   zp=46   scale=0.078630 size=102000 stride_size=122880
+timing 50 runs (zero input):
+  want_float=1  set+run+get median 71.19 ms (p95 71.51) | NPU run_duration median 52.97 ms
+  want_float=0  set+run+get median 60.61 ms (p95 60.77) | NPU run_duration median 53.00 ms
+
+$ ./build/rknn_info models/resnet18_rk3566.rknn 50
+model models/resnet18_rk3566.rknn (11824661 bytes, RKNN format v4)
+runtime 1.5.0 (e6fe0c678@2023-05-25T08:09:20) | driver 0.8.2
+memory: weights 11.2 MB, internal 1.1 MB, total DMA 12.5 MB
+inputs 1, outputs 1
+  in [0] x.3                                      dims=1x224x224x3    fmt=NHWC  type=INT8    qnt=AFFINE   zp=-13  scale=0.018478 size=150528 stride_size=150528
+  out[0] 572                                      dims=1x1000         fmt=UNDEFINED type=INT8    qnt=AFFINE   zp=-70  scale=0.118524 size=1000 stride_size=1000
+timing 50 runs (zero input):
+  want_float=1  set+run+get median 11.41 ms (p95 13.18) | NPU run_duration median 11.13 ms
+  want_float=0  set+run+get median 11.67 ms (p95 11.70) | NPU run_duration median 11.26 ms
+

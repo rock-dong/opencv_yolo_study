@@ -1,0 +1,35 @@
+$ python3 py/detect.py assets/bus.jpg --model yolov5s --out results/l07/yolov5s | grep -E '^(objects|npu_ms|post_ms)'
+objects: person 0.88, person 0.87, person 0.84, bus 0.69, person 0.30
+npu_ms       n=1    median= 109.82 ms  p95= 109.82 ms
+post_ms      n=1    median=   8.48 ms  p95=   8.48 ms
+
+$ python3 py/detect.py assets/bus.jpg --model yolov5s-demo --out results/l07/yolov5s-demo | grep -E '^(objects|npu_ms|post_ms)'
+objects: person 0.88, person 0.87, person 0.83, bus 0.70, person 0.33
+npu_ms       n=1    median= 120.38 ms  p95= 120.38 ms
+post_ms      n=1    median=   8.05 ms  p95=   8.05 ms
+
+$ python3 py/detect.py assets/bus.jpg --model yolov8n --out results/l07/yolov8n | grep -E '^(objects|npu_ms|post_ms)'
+objects: person 0.86, person 0.86, bus 0.86, person 0.86, person 0.31
+npu_ms       n=1    median=  77.88 ms  p95=  77.88 ms
+post_ms      n=1    median=   9.55 ms  p95=   9.55 ms
+
+$ python3 py/detect.py assets/bus.jpg --model yolov5s --conf 0.25 --out results/l07/conf0.25 | grep -E '^objects'
+objects: person 0.88, person 0.87, person 0.84, bus 0.69, person 0.30
+
+$ python3 py/detect.py assets/bus.jpg --model yolov5s --conf 0.5 --out results/l07/conf0.5 | grep -E '^objects'
+objects: person 0.88, person 0.87, person 0.84, bus 0.69
+
+$ python3 py/detect.py assets/bus.jpg --model yolov5s --conf 0.75 --out results/l07/conf0.75 | grep -E '^objects'
+objects: person 0.88, person 0.87, person 0.84
+
+$ python3 py/detect.py assets/bus.jpg --model yolov8n --classes person --out results/l07/person | grep -E '^objects'
+objects: person 0.86, person 0.86, person 0.86, person 0.31
+
+$ cat results/l07/yolov8n/boxes.csv
+frame,label,score,x1,y1,x2,y2
+1,person,0.860,478,223,560,520
+1,person,0.860,211,240,284,506
+1,bus,0.860,99,136,552,457
+1,person,0.860,110,236,225,535
+1,person,0.309,80,326,116,513
+

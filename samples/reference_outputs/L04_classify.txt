@@ -1,0 +1,26 @@
+$ python3 py/classify.py assets/space_shuttle_224.jpg
+model file /home/cat/claude-lab/app/models/resnet18_rk3566.rknn, RKNN format v4
+I RKNN: [11:23:08.989] RKNN Runtime Information: librknnrt version: 1.5.0 (e6fe0c678@2023-05-25T08:09:20)
+I RKNN: [11:23:08.989] RKNN Driver Information: version: 0.8.2
+I RKNN: [11:23:08.989] RKNN Model Information: version: 4, toolkit version: 1.5.0+1fa95b5c(compiler version: 1.5.0 (e6fe0c678@2023-05-25T16:15:03)), target: RKNPU lite, target platform: rk3566, framework name: PyTorch, framework layout: NCHW, model inference type: static_shape
+top-5 for assets/space_shuttle_224.jpg:
+  100.0%   812  space shuttle
+    0.0%   404  airliner
+    0.0%   657  missile
+    0.0%   833  submarine, pigboat, sub, U-boat
+    0.0%   466  bullet train, bullet
+RKNNLite.inference: n=50 median 15.76 ms, p95 16.18 ms
+
+$ python3 py/classify.py assets/bus.jpg --runs 20
+model file /home/cat/claude-lab/app/models/resnet18_rk3566.rknn, RKNN format v4
+I RKNN: [11:23:13.794] RKNN Runtime Information: librknnrt version: 1.5.0 (e6fe0c678@2023-05-25T08:09:20)
+I RKNN: [11:23:13.794] RKNN Driver Information: version: 0.8.2
+I RKNN: [11:23:13.795] RKNN Model Information: version: 4, toolkit version: 1.5.0+1fa95b5c(compiler version: 1.5.0 (e6fe0c678@2023-05-25T16:15:03)), target: RKNPU lite, target platform: rk3566, framework name: PyTorch, framework layout: NCHW, model inference type: static_shape
+top-5 for assets/bus.jpg:
+   92.8%   654  minibus
+    1.0%   656  minivan
+    1.0%   734  police van, police wagon, paddy wagon, patrol wagon, wagon, black Maria
+    0.7%   575  golfcart, golf cart
+    0.5%   408  amphibian, amphibious vehicle
+RKNNLite.inference: n=20 median 15.29 ms, p95 16.60 ms
+

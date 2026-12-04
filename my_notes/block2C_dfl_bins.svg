@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="svg-2c" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 445" role="img" aria-labelledby="t2c d2c" font-family="Segoe UI, Microsoft YaHei, PingFang SC, sans-serif" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="445">
+            <title id="t2c">图 2C：DFL 16 个档位与分数加权平均计算</title>
+            <desc id="d2c">展示单条边如何从 NPU 输出的 16 个 logits 经 CPU Softmax 转为概率权重，再按 2×0.15 + 3×0.55 + 4×0.25 + 5×0.05 = 3.20 cells 求出连续距离，以及 4 条边共占 64 个数。</desc>
+
+            <defs>
+              <marker id="arr-flow-2c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto">
+                <path d="M0,1 L9,5 L0,9 z" fill="#0072B2"/>
+              </marker>
+            </defs>
+
+            <!-- White Background -->
+            <rect x="0" y="0" width="960" height="445" rx="10" fill="#ffffff"/>
+
+            <!-- Top Flow Banner (3 Connected Pills for ONE Side) -->
+            <rect x="28" y="18" width="272" height="54" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+            <text x="164" y="40" font-size="13" font-weight="700" fill="#162b43" text-anchor="middle">① NPU 输出：16 个原始数</text>
+            <text x="164" y="60" font-size="11.5" fill="#52667d" text-anchor="middle">单条边（如 left）的 16 个 logits</text>
+
+            <line x1="302" y1="45" x2="328" y2="45" stroke="#0072B2" stroke-width="2.2" marker-end="url(#arr-flow-2c)"/>
+
+            <rect x="332" y="18" width="292" height="54" rx="10" fill="#fffbeb" stroke="#8a5a00" stroke-width="1.6"/>
+            <text x="478" y="40" font-size="13" font-weight="700" fill="#162b43" text-anchor="middle">② CPU 做 Softmax 归一化</text>
+            <text x="478" y="60" font-size="11.5" fill="#8a5a00" text-anchor="middle">转为 16 个概率权重 p_i（总和 = 100%）</text>
+
+            <line x1="626" y1="45" x2="652" y2="45" stroke="#0072B2" stroke-width="2.2" marker-end="url(#arr-flow-2c)"/>
+
+            <rect x="656" y="18" width="276" height="54" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="1.8"/>
+            <text x="794" y="40" font-size="13" font-weight="700" fill="#c2410c" text-anchor="middle">③ 加权平均（算柱状图重心）</text>
+            <text x="794" y="60" font-size="12" font-weight="700" fill="#162b43" text-anchor="middle">得到 1 个连续距离 = 3.20 cells</text>
+
+            <!-- Main Left Panel: 16-Bin Bar Chart (x=28..568, y=90..332) -->
+            <rect x="28" y="90" width="540" height="242" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="44" y="114" font-size="13.5" font-weight="700" fill="#162b43">以 left 边为例：16 个档位（bin 0…15）的分数分布</text>
+
+            <!-- Y-Axis Label -->
+            <text x="42" y="135" font-size="11" font-weight="700" fill="#52667d">分数 p_i</text>
+
+            <!-- Horizontal Grid Lines (0%=286, 20%=240, 40%=194, 60%=148) -->
+            <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3">
+              <line x1="76" y1="148" x2="550" y2="148"/>
+              <line x1="76" y1="194" x2="550" y2="194"/>
+              <line x1="76" y1="240" x2="550" y2="240"/>
+            </g>
+            <!-- Baseline X-Axis & Y-Axis -->
+            <line x1="76" y1="144" x2="76" y2="286" stroke="#64748b" stroke-width="1.4"/>
+            <line x1="76" y1="286" x2="552" y2="286" stroke="#64748b" stroke-width="1.4"/>
+
+            <!-- Y-Axis Tick Labels -->
+            <g font-size="10.5" fill="#52667d" text-anchor="end" font-family="Consolas, Cascadia Mono, Menlo, monospace">
+              <text x="70" y="152">60%</text>
+              <text x="70" y="198">40%</text>
+              <text x="70" y="244">20%</text>
+              <text x="70" y="290">0%</text>
+            </g>
+
+            <!-- 16 Bars: pitch=29.5, center bx(i) = 90.75 + i*29.5, bar width=20 (x = bx-10) -->
+            <!-- bin 0 (0%) -->
+            <rect x="80.75" y="283" width="20" height="3" rx="1" fill="#f6dfa9" stroke="#8a5a00" stroke-width="0.9"/>
+            <!-- bin 1 (0%) -->
+            <rect x="110.25" y="283" width="20" height="3" rx="1" fill="#f6dfa9" stroke="#8a5a00" stroke-width="0.9"/>
+            <!-- bin 2 (15% -> h=34.5, y=251.5) -->
+            <rect x="139.75" y="251.5" width="20" height="34.5" rx="2" fill="#f6dfa9" stroke="#8a5a00" stroke-width="1.2"/>
+            <text x="149.75" y="245" font-size="11" font-weight="700" fill="#8a5a00" text-anchor="middle" font-family="Consolas, Cascadia Mono, Menlo, monospace">15%</text>
+            <!-- bin 3 (55% -> h=126.5, y=159.5) highlighted amber -->
+            <rect x="169.25" y="159.5" width="20" height="126.5" rx="2" fill="#f6c445" stroke="#8a5a00" stroke-width="1.4"/>
+            <text x="176" y="153" font-size="11.5" font-weight="700" fill="#8a5a00" text-anchor="middle" font-family="Consolas, Cascadia Mono, Menlo, monospace">55%</text>
+            <!-- bin 4 (25% -> h=57.5, y=228.5) -->
+            <rect x="198.75" y="228.5" width="20" height="57.5" rx="2" fill="#f6dfa9" stroke="#8a5a00" stroke-width="1.2"/>
+            <text x="208.75" y="222" font-size="11" font-weight="700" fill="#8a5a00" text-anchor="middle" font-family="Consolas, Cascadia Mono, Menlo, monospace">25%</text>
+            <!-- bin 5 (5% -> h=11.5, y=274.5) -->
+            <rect x="228.25" y="274.5" width="20" height="11.5" rx="2" fill="#f6dfa9" stroke="#8a5a00" stroke-width="1.2"/>
+            <text x="238.25" y="268" font-size="11" font-weight="700" fill="#8a5a00" text-anchor="middle" font-family="Consolas, Cascadia Mono, Menlo, monospace">5%</text>
+            <!-- bin 6..15 (0%) -->
+            <g fill="#f6dfa9" stroke="#8a5a00" stroke-width="0.9" opacity="0.75">
+              <rect x="257.75" y="283" width="20" height="3" rx="1"/>
+              <rect x="287.25" y="283" width="20" height="3" rx="1"/>
+              <rect x="316.75" y="283" width="20" height="3" rx="1"/>
+              <rect x="346.25" y="283" width="20" height="3" rx="1"/>
+              <rect x="375.75" y="283" width="20" height="3" rx="1"/>
+              <rect x="405.25" y="283" width="20" height="3" rx="1"/>
+              <rect x="434.75" y="283" width="20" height="3" rx="1"/>
+              <rect x="464.25" y="283" width="20" height="3" rx="1"/>
+              <rect x="493.75" y="283" width="20" height="3" rx="1"/>
+              <rect x="523.25" y="283" width="20" height="3" rx="1"/>
+            </g>
+
+            <!-- Exact Red Centroid Vertical Line at i = 3.20 -> x = 90.75 + 3.20*29.5 = 185.15 -->
+            <line x1="185.15" y1="136" x2="185.15" y2="291" stroke="#c2410c" stroke-width="2.6"/>
+            <circle cx="185.15" cy="286" r="3.5" fill="#c2410c"/>
+            <!-- Centroid Badge (safely right of "55%") -->
+            <line x1="185.15" y1="138" x2="220" y2="138" stroke="#c2410c" stroke-width="1.6"/>
+            <rect x="220" y="125" width="136" height="26" rx="13" fill="#c2410c"/>
+            <text x="288" y="142" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">重心 = 3.20 cells</text>
+
+            <!-- X-Axis Bin Numbers 0..15 -->
+            <g font-size="11" fill="#52667d" text-anchor="middle" font-family="Consolas, Cascadia Mono, Menlo, monospace">
+              <text x="90.75" y="302">0</text>
+              <text x="120.25" y="302">1</text>
+              <text x="149.75" y="302" font-weight="700" fill="#162b43">2</text>
+              <text x="179.25" y="302" font-weight="700" fill="#c2410c">3</text>
+              <text x="208.75" y="302" font-weight="700" fill="#162b43">4</text>
+              <text x="238.25" y="302" font-weight="700" fill="#162b43">5</text>
+              <text x="267.75" y="302">6</text>
+              <text x="297.25" y="302">7</text>
+              <text x="326.75" y="302">8</text>
+              <text x="356.25" y="302">9</text>
+              <text x="385.75" y="302">10</text>
+              <text x="415.25" y="302">11</text>
+              <text x="444.75" y="302">12</text>
+              <text x="474.25" y="302">13</text>
+              <text x="503.75" y="302">14</text>
+              <text x="533.25" y="302">15</text>
+            </g>
+            <text x="312" y="322" font-size="11.5" font-weight="600" fill="#162b43" text-anchor="middle">
+              档位 (bin 0 … 15) = 固定写死的 16 个整数刻度（单位：cell）
+            </text>
+
+            <!-- Main Right Panel: Step-by-step Arithmetic (x=584..932, y=90..332) -->
+            <rect x="584" y="90" width="348" height="242" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="602" y="114" font-size="13.5" font-weight="700" fill="#162b43">加权平均计算公式</text>
+            <text x="602" y="135" font-size="12.5" font-weight="700" fill="#c2410c" font-family="Consolas, Cascadia Mono, Menlo, monospace">
+              distance = Σ (档位 i × 权重 p_i)
+            </text>
+
+            <!-- Arithmetic Table -->
+            <g font-size="12.5" font-family="Consolas, Cascadia Mono, Menlo, monospace" fill="#162b43">
+              <text x="602" y="162">bin 2 :   2 × 0.15 = 0.30</text>
+              <rect x="596" y="169" width="322" height="21" rx="4" fill="#fef3c7"/>
+              <text x="602" y="184" font-weight="700" fill="#92400e">bin 3 :   3 × 0.55 = 1.65</text>
+              <text x="602" y="206">bin 4 :   4 × 0.25 = 1.00</text>
+              <text x="602" y="226">bin 5 :   5 × 0.05 = 0.25</text>
+              <text x="602" y="246" fill="#64748b">其余12档:          ≈ 0.00</text>
+            </g>
+
+            <line x1="600" y1="256" x2="916" y2="256" stroke="#94a3b8" stroke-width="1.2"/>
+            <text x="602" y="276" font-size="12.5" font-weight="700" fill="#c2410c">
+              合计：权重和 = 1.00 ｜ 距离 = 3.20 cells
+            </text>
+
+            <!-- Why 16 Bins Callout -->
+            <rect x="598" y="287" width="320" height="36" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+            <text x="608" y="302" font-size="11" fill="#52667d">整数刻度也能平滑算出小数；拆成 16 档比直接猜 1 个</text>
+            <text x="608" y="317" font-size="11" fill="#52667d">数更抗边缘模糊，也更适合 NPU 做 INT8 量化。</text>
+
+            <!-- Bottom Summary Strip: 4 Sides × 16 = 64 Numbers (x=28..932, y=348..428) -->
+            <rect x="28" y="348" width="904" height="80" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="44" y="370" font-size="12.5" font-weight="700" fill="#162b43">把 4 条边拼在一起 → 1 个 cell 的框信息张量通道数：</text>
+
+            <!-- 4 Side Blocks -->
+            <g font-size="12" text-anchor="middle">
+              <rect x="44" y="381" width="168" height="36" rx="7" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+              <text x="128" y="403" font-weight="700" fill="#162b43">left: 16 数 → <tspan fill="#c2410c">3.2</tspan></text>
+
+              <rect x="222" y="381" width="168" height="36" rx="7" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+              <text x="306" y="403" font-weight="700" fill="#162b43">top: 16 数 → <tspan fill="#c2410c">5.6</tspan></text>
+
+              <rect x="400" y="381" width="168" height="36" rx="7" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+              <text x="484" y="403" font-weight="700" fill="#162b43">right: 16 数 → <tspan fill="#c2410c">2.1</tspan></text>
+
+              <rect x="578" y="381" width="168" height="36" rx="7" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+              <text x="662" y="403" font-weight="700" fill="#162b43">bottom: 16 数 → <tspan fill="#c2410c">4.4</tspan></text>
+            </g>
+
+            <!-- Total Badge -->
+            <rect x="760" y="381" width="156" height="36" rx="8" fill="#162b43"/>
+            <text x="838" y="403" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">= 4 × 16 = 64 个数</text>
+          </svg>

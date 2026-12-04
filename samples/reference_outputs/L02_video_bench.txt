@@ -1,0 +1,12 @@
+$ python3 py/video_bench.py assets/test.mp4 2>/dev/null | grep -E '^(file|cv-|gst-|ffmpeg-)'
+file says: 1920x1080, 24.00 fps, 240 frames
+cv-ffmpeg              frames=  38  shape=(1080, 1920, 3)    12.0 fps  cpu=  1.9 s ( 60% of one core)
+gst-mpp-nv12           frames= 240  shape=(1080, 1920, 3)    23.4 fps  cpu= 15.4 s (150% of one core)
+gst-mpp-nv12-1280x720  frames= 240  shape=(720, 1280, 3)     54.7 fps  cpu=  6.9 s (158% of one core)
+gst-mpp-nv12-640x360   frames= 240  shape=(360, 640, 3)     142.3 fps  cpu=  2.8 s (168% of one core)
+ffmpeg-pipe-rkmpp      frames= 240  shape=(1080, 1920, 3)    25.9 fps  cpu= 10.3 s (112% of one core)
+ffmpeg-pipe-sw         frames= 240  shape=(1080, 1920, 3)    28.7 fps  cpu= 22.6 s (271% of one core)
+
+$ ffmpeg -hide_banner -nostdin -i assets/test.mp4 -frames:v 1 -f null - 2>&1 | grep -E 'h264_rkmpp'
+  Stream #0:0 -> #0:0 (h264 (h264_rkmpp) -> wrapped_avframe (native))
+[h264_rkmpp @ 0x5587275430] Decoder noticed an info change (1920x1080), format=0

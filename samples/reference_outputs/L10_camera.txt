@@ -1,0 +1,32 @@
+$ python3 py/detect.py /dev/video0 --workers 1 --seconds 8 | grep -E '^(source|frames|throughput|npu_ms|latency)'
+source: rkisp /dev/video0 1280x960 via v4l2-ctl | model: yolov8n (yolov8n_cut_rk3566_i8.rknn) | workers: 1
+source      rkisp /dev/video0 1280x960 via v4l2-ctl
+frames      95 processed, 243 read, 146 dropped (live sources keep the newest frame)
+throughput  11.9 frames/s (first to last frame, 7.9 s)
+npu_ms       n=90   median=  60.82 ms  p95=  70.34 ms
+latency_ms   n=90   median= 138.57 ms  p95= 153.85 ms
+
+$ python3 py/detect.py /dev/video0 --workers 2 --seconds 8 | grep -E '^(source|frames|throughput|npu_ms|latency)'
+source: rkisp /dev/video0 1280x960 via v4l2-ctl | model: yolov8n (yolov8n_cut_rk3566_i8.rknn) | workers: 2
+source      rkisp /dev/video0 1280x960 via v4l2-ctl
+frames      118 processed, 242 read, 120 dropped (live sources keep the newest frame)
+throughput  15.1 frames/s (first to last frame, 7.8 s)
+npu_ms       n=113  median=  99.92 ms  p95= 116.76 ms
+latency_ms   n=113  median= 182.60 ms  p95= 211.86 ms
+
+$ python3 py/detect.py /dev/video0 --workers 3 --seconds 8 | grep -E '^(source|frames|throughput|npu_ms|latency)'
+source: rkisp /dev/video0 1280x960 via v4l2-ctl | model: yolov8n (yolov8n_cut_rk3566_i8.rknn) | workers: 3
+source      rkisp /dev/video0 1280x960 via v4l2-ctl
+frames      123 processed, 245 read, 117 dropped (live sources keep the newest frame)
+throughput  15.8 frames/s (first to last frame, 7.7 s)
+npu_ms       n=118  median= 138.34 ms  p95= 160.18 ms
+latency_ms   n=118  median= 236.20 ms  p95= 281.27 ms
+
+$ python3 py/detect.py /dev/video9 --workers 2 --seconds 8 | grep -E '^(source|frames|throughput|npu_ms|latency)'
+source: uvcvideo /dev/video9 via cv2.CAP_V4L2 | model: yolov8n (yolov8n_cut_rk3566_i8.rknn) | workers: 2
+source      uvcvideo /dev/video9 via cv2.CAP_V4L2
+frames      136 processed, 240 read, 100 dropped (live sources keep the newest frame)
+throughput  17.6 frames/s (first to last frame, 7.7 s)
+npu_ms       n=131  median=  90.12 ms  p95= 101.73 ms
+latency_ms   n=131  median= 158.55 ms  p95= 182.50 ms
+

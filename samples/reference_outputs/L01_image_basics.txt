@@ -1,0 +1,12 @@
+$ python3 py/image_basics.py assets/bus.jpg --out results/l01
+1 read      shape=(640, 640, 3) dtype=uint8  (rows=height, cols=width, channels)
+            pixel at row 100, col 200 (B,G,R) = [38, 40, 20]
+            same pixel after BGR->RGB        = [20, 40, 38]
+2 resize    keep ratio -> (320, 320, 3)
+3 letterbox 640x360 -> (640, 640, 3), scale=1.000 pad_x=0 pad_y=140 (gray 114 bars top and bottom)
+            model box [100.0, 100.0, 300.0, 200.0] -> original image box [100.0, 0.0, 300.0, 60.0]
+4 gray      shape=(640, 640)  edges: 34715 edge pixels
+5 roi       img[h/4:3h/4, w/4:3w/4] -> (320, 320, 3) (a view: writing to it changes img)
+6 draw      rectangle + text on a copy -> drawn.jpg
+saved to results/l01
+

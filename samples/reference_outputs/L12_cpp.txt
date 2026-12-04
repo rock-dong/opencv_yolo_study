@@ -1,0 +1,48 @@
+$ rm -rf build/cpp && cmake -S cpp -B build/cpp | grep -E 'OpenCV|Configuring done' && cmake --build build/cpp -j4 | grep -E 'Built target'
+-- Found OpenCV: /usr (found suitable version "4.2.0", minimum required is "4") found components: core imgproc imgcodecs videoio highgui 
+-- Configuring done
+[ 33%] Built target qt_yolo_cpp_autogen
+[ 83%] Built target yolo_cpp
+[100%] Built target qt_yolo_cpp
+
+$ ./build/yolo_cpp assets/bus.jpg --model yolov8n
+source: image assets/bus.jpg | model: yolov8n | workers: 1
+  person       0.86  [ 212  241  284  507]
+  person       0.86  [ 110  236  225  536]
+  bus          0.86  [ 100  136  553  458]
+  person       0.86  [ 478  223  560  521]
+  person       0.31  [  80  327  116  514]
+frames 1 processed, 1 read, 0 dropped | 0.0 frames/s (first to last frame, 0.0 s)
+median ms: prep 11.38 | npu set+run+get 49.65 (NPU run 44.46) | post 5.25 | latency 68.5
+
+$ ./build/yolo_cpp assets/bus.jpg --model yolov5s
+source: image assets/bus.jpg | model: yolov5s | workers: 1
+  person       0.88  [ 209  243  287  510]
+  person       0.87  [ 479  238  560  527]
+  person       0.84  [ 109  238  232  535]
+  bus          0.69  [  91  129  556  465]
+  person       0.30  [  80  354  122  518]
+frames 1 processed, 1 read, 0 dropped | 0.0 frames/s (first to last frame, 0.0 s)
+median ms: prep 11.36 | npu set+run+get 60.04 (NPU run 53.69) | post 0.27 | latency 74.1
+
+$ ./build/yolo_cpp assets/test.mp4 --size 1280x720 --workers 1 | grep -E '^(frames|median)'
+frames 240 processed, 240 read, 0 dropped | 18.7 frames/s (first to last frame, 12.8 s)
+median ms: prep 6.70 | npu set+run+get 39.77 (NPU run 36.48) | post 6.19 | latency 213.3
+
+$ ./build/yolo_cpp assets/test.mp4 --size 1280x720 --workers 2 | grep -E '^(frames|median)'
+frames 240 processed, 240 read, 0 dropped | 22.0 frames/s (first to last frame, 10.9 s)
+median ms: prep 9.93 | npu set+run+get 73.69 (NPU run 70.46) | post 5.62 | latency 310.9
+
+$ ./build/yolo_cpp assets/test.mp4 --size 1280x720 --workers 3 | grep -E '^(frames|median)'
+frames 240 processed, 240 read, 0 dropped | 23.4 frames/s (first to last frame, 10.2 s)
+median ms: prep 11.20 | npu set+run+get 109.69 (NPU run 106.03) | post 5.87 | latency 385.6
+
+$ ./build/yolo_cpp /dev/video0 --workers 2 --frames 300 | grep -E '^(source|frames|median)'
+source: rkisp /dev/video0 1280x960 via v4l2-ctl | model: yolov8n | workers: 2
+frames 207 processed, 300 read, 93 dropped | 20.7 frames/s (first to last frame, 10.0 s)
+median ms: prep 8.29 | npu set+run+get 78.27 (NPU run 73.66) | post 7.75 | latency 138.7
+
+$ QT_QPA_PLATFORM=offscreen ./build/qt_yolo_cpp --source assets/test.mp4 --autostart --seconds 9 --screenshot results/l12/qt.png | grep 'frames shown'
+This plugin does not support propagateSizeHints()
+frames shown 172 | file assets/test.mp4 via mppvideodec | 20.3 fps | NPU 64 ms (run 61) | latency 127 ms | dropped 32
+

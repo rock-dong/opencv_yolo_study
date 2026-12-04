@@ -1,0 +1,57 @@
+
+:root{--ink:#162b43;--muted:#52667d;--blue:#1748a0;--line:#d5dde8;--bg:#f4f7fb;--card:#fff;
+--wsl:#1e3a8a;--board:#166534;--desk:#7c2d12;--warn:#b91c1c;--tip:#92400e;--code:#0f172a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Segoe UI','Microsoft YaHei',sans-serif}
+header.top{background:linear-gradient(90deg,#10324a,#0f6b5f);color:#fff;padding:26px 0 22px}
+.wrap{width:100%;padding:0 24px}
+header.top .kicker{font-size:13px;letter-spacing:.12em;opacity:.8;text-transform:uppercase}
+header.top h1{margin:6px 0 4px;font-size:30px;line-height:1.25}
+header.top .sub{opacity:.9}
+nav.lnav{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+nav.lnav a{color:#dbeafe;font-size:13px;text-decoration:none;border:1px solid #ffffff40;border-radius:6px;padding:2px 9px}
+nav.lnav a:hover{background:#ffffff22}
+main{padding:22px 0 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 24px;margin:16px 0}
+h2{font-size:21px;margin:0 0 10px;color:#132a4a}
+h3{font-size:17px;margin:18px 0 6px;color:#0f6b5f}
+code{font-family:Consolas,'Cascadia Mono',monospace;background:#eef2f7;border-radius:4px;padding:1px 5px;font-size:.92em}
+pre{font-family:Consolas,'Cascadia Mono',monospace;font-size:13.5px;line-height:1.45;overflow:auto;margin:6px 0 10px;border-radius:8px;padding:10px 14px;white-space:pre}
+pre.cmd{background:var(--code);color:#e2e8f0}
+pre.out{background:#f8fafc;border:1px solid var(--line);color:#1f2937;max-height:520px}
+figure.fig{margin:12px 0;border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px;overflow-x:auto}
+figure.fig svg{display:block;width:100%;height:auto;min-width:760px;margin:0 auto}
+p.read{font-size:14.5px;color:var(--muted);margin:4px 0}
+.lbl{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;border-radius:5px;padding:1px 8px;margin-top:8px;color:#fff}
+.lbl.wsl{background:var(--wsl)}.lbl.board{background:var(--board)}.lbl.desk{background:var(--desk)}.lbl.out{background:#64748b}.lbl.edit{background:#7c3aed}.lbl.win{background:#0e7490}
+.box{border-left:5px solid;border-radius:8px;padding:10px 14px;margin:10px 0}
+.box.tip{border-color:#f59e0b;background:#fffbeb}.box.warn{border-color:#dc2626;background:#fef2f2}
+.box.note{border-color:#2563eb;background:#eff6ff}.box.ok{border-color:#16a34a;background:#f0fdf4}
+.box b.h{display:block;margin-bottom:2px}
+ul,ol{margin:6px 0;padding-left:24px}
+li{margin:3px 0}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#eef2f7}
+details{border:1px solid var(--line);border-radius:9px;margin:8px 0;background:#fbfcfe}
+details>summary{cursor:pointer;padding:9px 14px;font-weight:600;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:'▸ ';color:#0f6b5f}
+details[open]>summary::before{content:'▾ '}
+details>div{padding:2px 16px 12px;border-top:1px dashed var(--line)}
+details.iv>summary{color:#7c2d12}
+.qn{display:inline-block;min-width:34px;font-weight:700;color:#0f6b5f}
+.check li{list-style:none;margin-left:-22px}.check li::before{content:'☐ ';color:#16a34a;font-weight:700}
+footer.pn{display:flex;justify-content:space-between;gap:16px;margin-top:20px}
+footer.pn a{color:var(--blue);text-decoration:none;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--ink);display:block}
+.card:hover{border-color:#0f6b5f;box-shadow:0 4px 16px #0f6b5f1a}
+.card .n{font-size:12px;font-weight:700;color:#0f6b5f;letter-spacing:.08em}
+.card h3{margin:2px 0 4px;color:#132a4a}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.zh{color:#64748b;font-size:.92em}
+figure{margin:10px 0}
+figure img{max-width:100%;border:1px solid var(--line);border-radius:8px}
+figcaption{font-size:13.5px;color:var(--muted)}
+.files code{white-space:nowrap}

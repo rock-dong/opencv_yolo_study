@@ -1,0 +1,16 @@
+$ python3 py/camera_check.py
+camera /dev/video0  (rkisp_mainpath (platform:rkisp-vir0):, driver rkisp_v5)
+camera /dev/video9  (EagleEye Mini Camera: EagleEye  (usb-xhci-hcd.4.auto-1.3):, driver uvcvideo)
+/dev/video0  v4l2ctl  rkisp /dev/video0 1280x960 via v4l2-ctl          first frame   267 ms   30.0 fps  (960, 1280, 3)  mean brightness 118
+/dev/video0  gst      rkisp /dev/video0 1280x960 via GStreamer v4l2src first frame   405 ms   19.9 fps  (960, 1280, 3)  mean brightness 117
+[ WARN:0] global ../modules/videoio/src/cap_v4l.cpp (1900) getProperty VIDEOIO(V4L2:/dev/video0): Unable to get camera FPS
+/dev/video0  cv       rkisp /dev/video0 via cv2.CAP_V4L2               first frame   281 ms   30.0 fps  (960, 1280, 3)  mean brightness 120
+/dev/video9  auto     uvcvideo /dev/video9 via cv2.CAP_V4L2            first frame   199 ms   30.0 fps  (480, 640, 3)  mean brightness 114
+
+$ strace -f -e trace=ioctl -o /tmp/gst.strace timeout 10 gst-launch-1.0 -q v4l2src device=/dev/video0 num-buffers=10 ! video/x-raw,format=NV12,width=1280,height=960 ! fakesink; grep -E 'REQBUFS.*count=[1-9]' /tmp/gst.strace | sed 's/^[0-9]* //'
+ioctl(6, VIDIOC_REQBUFS, {type=V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE, memory=V4L2_MEMORY_MMAP, count=2 => 2}) = 0
+
+$ strace -f -e trace=ioctl -o /tmp/ctl.strace v4l2-ctl -d /dev/video0 --set-fmt-video=width=1280,height=960,pixelformat=NV12 --stream-mmap=4 --stream-count=10 --stream-to=/dev/null; grep -E 'REQBUFS.*count=[1-9]' /tmp/ctl.strace
+<<<<<<<<<<
+21109 ioctl(3, VIDIOC_REQBUFS, {type=V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE, memory=V4L2_MEMORY_MMAP, count=4 => 4}) = 0
+

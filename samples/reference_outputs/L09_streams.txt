@@ -1,0 +1,40 @@
+$ python3 py/detect.py assets/test.mp4 --size 1280x720 --workers 2 --record results/l09/movie.mp4 --out results/l09/movie
+I RKNN: [11:24:09.290] RKNN Runtime Information: librknnrt version: 1.5.0 (e6fe0c678@2023-05-25T08:09:20)
+I RKNN: [11:24:09.290] RKNN Driver Information: version: 0.8.2
+I RKNN: [11:24:09.291] RKNN Model Information: version: 4, toolkit version: 1.5.0+1fa95b5c(compiler version: 1.5.0 (e6fe0c678@2023-05-25T16:15:03)), target: RKNPU lite, target platform: rk3566, framework name: ONNX, framework layout: NCHW, model inference type: static_shape
+I RKNN: [11:24:09.645] RKNN Runtime Information: librknnrt version: 1.5.0 (e6fe0c678@2023-05-25T08:09:20)
+I RKNN: [11:24:09.645] RKNN Driver Information: version: 0.8.2
+I RKNN: [11:24:09.647] RKNN Model Information: version: 4, toolkit version: 1.5.0+1fa95b5c(compiler version: 1.5.0 (e6fe0c678@2023-05-25T16:15:03)), target: RKNPU lite, target platform: rk3566, framework name: ONNX, framework layout: NCHW, model inference type: static_shape
+source: file test.mp4 via mppvideodec | model: yolov8n (yolov8n_cut_rk3566_i8.rknn) | workers: 2
+source      file test.mp4 via mppvideodec
+model       yolov8n
+frames      240 processed, 240 read, 0 dropped (live sources keep the newest frame)
+first frame 0.20 s after start
+throughput  17.3 frames/s (first to last frame, 13.8 s)
+read_ms      n=235  median=  29.64 ms  p95=  42.10 ms
+prep_ms      n=235  median=  10.36 ms  p95=  20.85 ms
+npu_ms       n=235  median=  93.68 ms  p95= 102.79 ms
+post_ms      n=235  median=   9.07 ms  p95=  24.80 ms
+latency_ms   n=235  median= 398.75 ms  p95= 461.53 ms
+
+$ ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,avg_frame_rate -of compact results/l09/movie.mp4
+stream|codec_name=h264|width=1280|height=720|avg_frame_rate=24/1|nb_frames=240
+
+$ bash scripts/loopback_stream.sh assets/test.mp4 5000 14 >/dev/null 2>&1 & sleep 4; timeout 20 python3 py/detect.py udp://:5000 --seconds 8 | grep -E '^(waiting|frames|first)'; wait
+waiting for frames from UDP MPEG-TS :5000 ... (stream running? see L09 'join a live stream')
+frames      45 processed, 65 read, 20 dropped (live sources keep the newest frame)
+first frame 3.18 s after start
+
+$ bash scripts/loopback_stream.sh assets/test_live.mp4 5000 14 >/dev/null 2>&1 & sleep 4; timeout 20 python3 py/detect.py udp://:5000 --workers 2 --seconds 8 | grep -E '^(frames|first|throughput|latency)'; wait
+frames      96 processed, 104 read, 8 dropped (live sources keep the newest frame)
+first frame 0.68 s after start
+throughput  17.0 frames/s (first to last frame, 5.6 s)
+latency_ms   n=91   median= 157.16 ms  p95= 238.96 ms
+
+$ python3 py/detect.py udp://:5000 --workers 2 --seconds 16    # board; WSL: timeout 10 bash host/push_stream.sh (Windows VPN on)
+frames      132 processed, 143 read, 11 dropped (live sources keep the newest frame)
+first frame 0.65 s after start
+throughput  16.4 frames/s (first to last frame, 8.0 s)
+latency_ms   n=127  median= 152.30 ms  p95= 232.96 ms
+waiting for frames from UDP MPEG-TS :5000 ... (stream running? see L09 'join a live stream')
+

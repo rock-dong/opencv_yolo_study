@@ -1,0 +1,49 @@
+$ cd host/models && ~/claude_lab_venvs/yolo_export/bin/yolo export model=yolov8n.pt format=onnx opset=12 imgsz=640 simplify=True
+Ultralytics 8.4.218 🚀 Python-3.8.10 torch-2.4.1+cpu CPU (Intel Core i7-14700)
+[34m[1mPyTorch:[0m starting from 'yolov8n.pt' with input shape (1, 3, 640, 640) BCHW and output shape(s) (1, 84, 8400) (6.2 MB)
+[34m[1mONNX:[0m starting export with onnx 1.14.0 opset 12...
+[34m[1mONNX:[0m slimming with onnxslim 0.1.99...
+[34m[1mONNX:[0m export success ✅ 0.8s, saved as 'yolov8n.onnx' (12.3 MB)
+Export complete (0.9s)
+
+$ ~/claude_lab_venvs/rknn150/bin/python host/cut_onnx.py host/models/yolov8n.onnx host/models/yolov8n_cut.onnx --yolov8-head
+/model.22/cv2.0/cv2.0.2/Conv_output_0 [1, 64, 80, 80]
+/model.22/cv3.0/cv3.0.2/Conv_output_0 [1, 80, 80, 80]
+/model.22/cv2.1/cv2.1.2/Conv_output_0 [1, 64, 40, 40]
+/model.22/cv3.1/cv3.1.2/Conv_output_0 [1, 80, 40, 40]
+/model.22/cv2.2/cv2.2.2/Conv_output_0 [1, 64, 20, 20]
+/model.22/cv3.2/cv3.2.2/Conv_output_0 [1, 80, 20, 20]
+
+$ ~/claude_lab_venvs/rknn150/bin/python host/convert.py host/models/yolov8n_cut.onnx --out app/models/yolov8n_cut_rk3566_i8.rknn
+--> build quant=i8 calibration_images=20
+--> wrote /tmp/y8cut.rknn 3513756 bytes
+
+# for comparison: the UNCUT model (one 1x84x8400 output)
+$ ~/claude_lab_venvs/rknn150/bin/python host/convert.py host/models/yolov8n.onnx --out host/models/yolov8n_full_rk3566_i8.rknn
+--> build quant=i8 calibration_images=20
+E RKNN: [11:22:28.362] REGTASK: The bit width of field value exceeds the limit, target: lite, offset: 0x1028, shift = 0, limit: 0x7ff, value: 0x20d0
+E RKNN: [11:22:28.362] REGTASK: The bit width of field value exceeds the limit, target: lite, offset: 0x4030, shift = 0, limit: 0x1fff, value: 0x20cf
+E RKNN: [11:22:28.362] REGTASK: The bit width of field value exceeds the limit, target: lite, offset: 0x1028, shift = 0, limit: 0x7ff, value: 0x20d0
+E RKNN: [11:22:28.362] REGTASK: The bit width of field value exceeds the limit, target: lite, offset: 0x4030, shift = 0, limit: 0x1fff, value: 0x20cf
+E RKNN: [11:22:28.362] REGTASK: The bit width of field value exceeds the limit, target: lite, offset: 0x1028, shift = 0, limit: 0x7ff, value: 0x20d0
+E RKNN: [11:22:28.362] REGTASK: The bit width of field value exceeds the limit, target: lite, offset: 0x4030, shift = 0, limit: 0x1fff, value: 0x20cf
+E RKNN: [11:22:28.362] REGTASK: The bit width of field value exceeds the limit, target: lite, offset: 0x1028, shift = 0, limit: 0x7ff, value: 0x20d0
+E RKNN: [11:22:28.362] REGTASK: The bit width of field value exceeds the limit, target: lite, offset: 0x4030, shift = 0, limit: 0x1fff, value: 0x20cf
+E RKNN: [11:22:28.362] REGTASK: The bit width of field value exceeds the limit, target: lite, offset: 0x1028, shift = 0, limit: 0x7ff, value: 0x20d0
+E RKNN: [11:22:28.362] REGTASK: The bit width of field value exceeds the limit, target: lite, offset: 0x4030, shift = 0, limit: 0x1fff, value: 0x20cf
+--> wrote /tmp/y8full.rknn 3779035 bytes
+
+# let the toolkit cut the graph itself (load_onnx(outputs=[6 head tensors]))
+$ ~/claude_lab_venvs/rknn150/bin/python host/convert.py host/models/yolov8n.onnx --outputs <6 head tensors> --out /tmp/y8selfcut.rknn
+Loading : 100%|...| 128/128
+Segmentation fault (core dumped)          (exit code 139; rknn-toolkit2 1.5.2 crashes the same way, in base_optimize)
+-> cut the ONNX file with onnx.utils.extract_model first (host/cut_onnx.py)
+
+# the uncut model on the board (librknnrt 1.5.0): every run times out after ~6.4 s
+$ python3 -c "...RKNNLite load_rknn + init_runtime + inference on yolov8n_full_rk3566_i8.rknn..."
+E RKNN: [10:06:05.700] failed to submit!, op id: 122, op name: Mul:/model.22/Mul_2, flags: 0x5, task start: 491, task number: 11, run task counter: 1, int status: 0, please try updating to the latest version of the toolkit2 and runtime from: https://eyun.baidu.com/s/3eTDMk6Y (PWD: rknn)
+yolov8n_full_rk3566_i8.rknn [(1, 84, 8400, 1)] min/max out0 325.652 325.652 median 6400.4 ms
+$ dmesg | grep RKNPU | tail -3
+[ 6910.687556] RKNPU: failed to wait job, task counter: 1, flags: 0x5, ret = 0, elapsed time: 6050351us
+[ 6910.794179] RKNPU: job timeout, flags: 0x0, irq status: 0x0, raw status: 0x0, require mask: 0x300, task counter: 0x1, elapsed time: 6156978us
+[ 6910.900836] RKNPU: soft reset
