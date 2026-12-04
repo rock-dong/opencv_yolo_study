@@ -1,37 +1,72 @@
 from lib import *
 
+# Colour-blind friendly: CPU and NPU bars differ in brightness (light vs mid grey, as LAYER 'app' / 'hw' in svg.py), and every
+# bar carries a text label; waiting is a hatched bar with a dashed outline and the word "wait".
+CPU_STROKE, CPU_FILL = LAYER['app'][0], LAYER['app'][1]
+NPU_STROKE, NPU_FILL = LAYER['hw'][0], LAYER['hw'][1]
+WAIT_HATCH = ('<defs><pattern id="l10-wait" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+              '<rect width="7" height="7" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#9ca3af" stroke-width="2.2"/>'
+              '</pattern></defs>')
 
-def _bar(f, x0, k, y, a, b, kind):
-    style = {'cpu': (BLUE, '#dcebf7'), 'npu': (GREY, '#c9ced6'), 'wait': ('#9ca3af', WHITE)}[kind]
-    f.rect(x0 + a * k, y, (b - a) * k, 24, style[0], style[1], 3, 1.3, '4 3' if kind == 'wait' else None)
+
+def _bar(f, x0, k, y, a, b, kind, label=''):
+    x, w = x0 + a * k, (b - a) * k
+    if kind == 'cpu':
+        f.rect(x, y, w, 24, CPU_STROKE, CPU_FILL, 3, 1.5)
+        f.text(x + w / 2, y + 16, label, 11, BLACK, 700, 'middle')
+    elif kind == 'npu':
+        f.rect(x, y, w, 24, NPU_STROKE, NPU_FILL, 3, 1.5)
+        f.text(x + w / 2, y + 16, label, 11.5, BLACK, 700, 'middle')
+    else:
+        f.rect(x, y, w, 24, NPU_STROKE, 'url(#l10-wait)', 3, 1.3, '4 3')
+        f.text(x + w / 2, y + 16, 'wait', 11, BLACK, 600, 'middle', halo=True)
 
 
 def figure():
-    f = Fig('l10', 540, 'Threads, queues and why two workers keep the single NPU core busy',
+    f = Fig('l10', 668, 'Threads, queues and why two workers keep the single NPU core busy',
             'The reader thread puts frames into an input queue: for live sources one slot where the newest frame replaces the old '
-            'one, for files two per worker. Each worker has its own RKNN context and runs prepare, NPU and post-processing; the results '
-            'are put back in frame order and drawn, shown or recorded. Latency is the time from reading a frame to having its result. '
-            'In the schematic timeline one worker leaves the NPU idle while it prepares and post-processes; with two workers the CPU '
-            'work of one overlaps the NPU time of the other, so the NPU is busy all the time.')
-    f.box(14, 52, 140, 56, 'reader thread', ['camera, file or UDP'], BLUE, center=True, lsize=12)
-    f.arrow([(154, 80), (196, 80)], 'data', n=1, at=(175, 56))
-    f.box(196, 44, 200, 72, 'input queue', ['live: 1 slot, newest wins', 'file: 2 × workers'], PURPLE, center=True, lsize=12)
-    f.arrow([(396, 72), (418, 72), (418, 52), (440, 52)], 'data', r=5)
-    f.arrow([(396, 88), (418, 88), (418, 108), (440, 108)], 'data', r=5)
-    f.box(440, 30, 170, 44, 'worker 1', ['own RKNN context'], BLUE, center=True, tsize=13, lsize=11.5)
-    f.box(440, 86, 170, 44, 'worker 2', ['own RKNN context'], BLUE, center=True, tsize=13, lsize=11.5)
-    f.badge(440, 30, 2)
-    f.arrow([(610, 52), (632, 52), (632, 72), (654, 72)], 'data', r=5)
-    f.arrow([(610, 108), (632, 108), (632, 88), (654, 88)], 'data', r=5)
-    f.box(654, 52, 160, 56, 'reorder', ['by sequence number'], PURPLE, center=True, lsize=12)
-    f.arrow([(814, 80), (850, 80)], 'data', n=3, at=(832, 56))
-    f.box(850, 52, 140, 56, 'draw · show', ['record · stream'], BLUE, center=True, lsize=12)
-    f.add(f'<path d="M84 122 V136 H920 V122" fill="none" stroke="{VERM}" stroke-width="2"/>')
-    f.text(502, 156, 'latency = time from reading a frame to having its result (what you see on the screen)', 12.5, VERM, 700,
+            'one, for files two per worker. Each worker thread has its own RKNN context and runs all three stages on its own frame: '
+            'prepare (letterbox, BGR to RGB), the NPU call, and post-processing (decode the six output tensors, threshold, NMS). '
+            'The workers are not split by stage. The results are put back in frame order and drawn, shown or recorded. Latency is '
+            'the time from reading a frame to having its result. In the schematic timeline one worker leaves the NPU idle while it '
+            'prepares and post-processes; with two workers the CPU work of one overlaps the NPU time of the other, so the NPU is '
+            'busy all the time. In the timeline, CPU bars are light and labelled pre or post, NPU bars are darker and labelled NPU, '
+            'and waiting bars are hatched with a dashed outline and labelled wait, so colour is not needed to read it.')
+    f.add(WAIT_HATCH)
+    f.box(14, 106, 112, 60, 'reader thread', ['camera, file,', 'or UDP'], BLUE, center=True, tsize=13, lsize=11.5, pad=8)
+    f.arrow([(126, 136), (156, 136)], 'data', n=1, at=(141, 112))
+    f.box(156, 96, 116, 80, 'input queue', ['live: 1 slot,', 'newest wins', 'file: 2 × workers'], PURPLE, center=True, tsize=13,
+          lsize=11.5, pad=8)
+    f.arrow([(272, 120), (295, 120), (295, 85), (318, 85)], 'data', r=5)
+    f.arrow([(272, 152), (295, 152), (295, 187), (318, 187)], 'data', r=5)
+    f.text(348, 27, 'two worker threads: each takes whole frames and runs all three stages', 12.5, INK, 700)
+    f.badge(318, 40, 2)
+    for i, ly in enumerate((40, 142), 1):
+        f.rect(318, ly, 364, 90, BLUE, '#f1f7fc', 9, 2)
+        f.text(330, ly + 19, 'worker %d' % i, 13, INK, 700)
+        f.text(398, ly + 19, '· own RKNN context', 12, MUTED)
+        cy = ly + 28
+        f.box(326, cy, 104, 54, 'prepare', ['letterbox 640', 'BGR → RGB'], CPU_STROKE, CPU_FILL, center=True, tsize=13, lsize=11,
+              pad=6, tcolor=BLACK, lcolor=LAYER['app'][3])
+        f.box(448, cy, 104, 54, 'NPU', ['rknn_run', 'thread waits'], NPU_STROKE, NPU_FILL, center=True, tsize=13, lsize=11, pad=6,
+              tcolor=BLACK, lcolor=LAYER['hw'][3])
+        f.box(570, cy, 104, 54, 'post-process', ['decode 6 tensors', 'NMS → boxes'], CPU_STROKE, CPU_FILL, center=True, tsize=13,
+              lsize=11, pad=6, tcolor=BLACK, lcolor=LAYER['app'][3])
+        f.text(439, cy + 32, '›', 20, MUTED, 700, 'middle')
+        f.text(561, cy + 32, '›', 20, MUTED, 700, 'middle')
+    f.text(500, 252, 'Both workers run the same chain on different frames. There is no separate "pre-process worker" or "post-process worker".',
+           12.5, INK, 600, 'middle')
+    f.arrow([(682, 85), (704, 85), (704, 125), (726, 125)], 'data', r=5)
+    f.arrow([(682, 187), (704, 187), (704, 147), (726, 147)], 'data', r=5)
+    f.box(726, 106, 122, 60, 'reorder', ['by sequence number'], PURPLE, center=True, tsize=13, lsize=11.5, pad=8)
+    f.arrow([(848, 136), (880, 136)], 'data', n=3, at=(864, 112))
+    f.box(880, 106, 110, 60, 'draw · show', ['record · stream'], BLUE, center=True, tsize=13, lsize=11.5, pad=8)
+    f.add(f'<path d="M70 172 V272 H935 V172" fill="none" stroke="{VERM}" stroke-width="2"/>')
+    f.text(502, 292, 'latency = time from reading a frame to having its result (what you see on the screen)', 12.5, VERM, 700,
            'middle')
     # timelines (schematic)
-    f.line(10, 178, 990, 178, '#e2e8f0', 1.5, '3 4')
-    f.text(14, 202, 'Schematic timeline, 240 ms (NPU ≈ 40 ms per frame; prepare and post-process on the CPU)', 13, INK, 700)
+    f.line(10, 310, 990, 310, '#e2e8f0', 1.5, '3 4')
+    f.text(14, 334, 'Schematic timeline, 240 ms (NPU ≈ 40 ms per frame; prepare and post-process on the CPU)', 13, INK, 700)
     X0, K = 150, 3.4
     one = {'worker 1': [(0, 12, 'cpu'), (12, 52, 'npu'), (52, 66, 'cpu'), (66, 78, 'cpu'), (78, 118, 'npu'), (118, 132, 'cpu'),
                         (132, 144, 'cpu'), (144, 184, 'npu'), (184, 198, 'cpu'), (198, 210, 'cpu'), (210, 240, 'npu')]}
@@ -40,30 +75,44 @@ def figure():
                         (226, 238, 'cpu')],
            'worker 2': [(6, 18, 'cpu'), (18, 52, 'wait'), (52, 92, 'npu'), (92, 106, 'cpu'), (106, 118, 'cpu'), (118, 132, 'wait'),
                         (132, 172, 'npu'), (172, 186, 'cpu'), (186, 198, 'cpu'), (198, 212, 'wait'), (212, 240, 'npu')]}
-    y = 220
+    y = 352
     for title, rows, note in (('1 worker', one, 'NPU idle while the worker prepares and post-processes → one result every ~66 ms'),
                               ('2 workers', two, 'CPU work overlaps the other worker\'s NPU time → NPU never idle, one result every ~40 ms')):
         f.text(14, y + 16, title, 13.5, INK, 700)
         for name, segs in rows.items():
             y += 30
             f.text(140, y + 17, name, 12, MUTED, 400, 'end')
+            step = 0
             for a, b, kind in segs:
-                _bar(f, X0, K, y, a, b, kind)
+                if kind == 'cpu':       # CPU bars alternate: prepare of a frame, then post-process of it
+                    _bar(f, X0, K, y, a, b, kind, ('pre', 'post')[step % 2])
+                    step += 1
+                else:
+                    _bar(f, X0, K, y, a, b, kind, 'NPU')
         y += 30
         f.text(140, y + 17, 'NPU core', 12, INK, 700, 'end')
-        f.rect(X0, y, 240 * K, 24, GREY, '#f5f6f8', 3, 1)
+        f.rect(X0, y, 240 * K, 24, NPU_STROKE, '#f5f6f8', 3, 1)
         for name, segs in rows.items():
             for a, b, kind in segs:
                 if kind == 'npu':
-                    f.rect(X0 + a * K, y, (b - a) * K, 24, GREY, '#c9ced6', 3, 1.3)
-                    f.text(X0 + (a + b) / 2 * K, y + 16, name.replace('worker ', 'w'), 11.5, INK, 700, 'middle')
-        f.text(X0 + 240 * K, y + 44, note, 12, BLUE, 700, 'end')
+                    _bar(f, X0, K, y, a, b, kind, name.replace('worker ', 'w'))
+        t = 0
+        for a, b in sorted((a, b) for segs in rows.values() for a, b, kind in segs if kind == 'npu') + [(240, 240)]:
+            if a - t > 12:      # a gap longer than the start-up: the NPU core really sits idle
+                f.text(X0 + (t + a) / 2 * K, y + 16, 'idle', 11.5, BLACK, 600, 'middle')
+            t = max(t, b)
+        f.text(X0 + 240 * K, y + 44, note, 12, INK, 700, 'end')
         y += 52
     for ms in range(0, 241, 40):
         f.line(X0 + ms * K, y - 4, X0 + ms * K, y + 2, MUTED, 1.2)
         f.text(X0 + ms * K, y + 16, '%d ms' % ms, 11, MUTED, 400, 'middle')
-    f.legend(14, y + 36, [('box', BLUE, 'CPU: prepare / post-process'), ('box', GREY, 'NPU: rknn_run'),
-                          ('box', '#9ca3af', 'waiting for the NPU (dashed)')])
+    lx = 14
+    for stroke, fill, dash, txt in ((CPU_STROKE, CPU_FILL, None, 'CPU (light): pre = prepare, post = post-process'),
+                                    (NPU_STROKE, NPU_FILL, None, 'NPU (darker grey): rknn_run'),
+                                    (NPU_STROKE, 'url(#l10-wait)', '4 3', 'wait (hatched, dashed): waiting for the NPU')):
+        f.rect(lx, y + 28, 26, 16, stroke, fill, 3, 1.5, dash)
+        f.text(lx + 34, y + 40.5, txt, 12, MUTED)
+        lx += 34 + tw(txt, 12) + 26
     return f.html()
 
 
@@ -82,9 +131,14 @@ LAB = dict(
              'Show on HDMI, keys, and the OV8858 vs USB camera'],
     background=(
         READ('Top: the threads and queues of <code>py/pipeline.py</code> (the C++ <code>pipeline.hpp</code> is the same design). '
+             'Each worker box shows the whole chain one worker runs on one frame. '
              'Bottom: a schematic timeline that shows why a second worker helps although the RK3566 NPU has only one core.'),
         FIGURE,
-        P('RKNNLite releases Python\'s GIL while the NPU runs (a Python busy loop kept 90% of its speed next to an inference thread), so threads are enough; '
+        P('Every worker runs the same three stages on its own frame: <b>prepare</b> (letterbox to 640×640, BGR to RGB), the <b>NPU</b> call '
+          '(<code>rknn_run</code>, the thread waits until it returns) and <b>post-process</b> (decode the six yolov8 output tensors, threshold, NMS 非极大值抑制, '
+          'back to frame pixels). The workers are not split by stage: there is no "pre-process worker" and "post-process worker", so a '
+          'worker never waits for another worker\'s CPU stage, only for the NPU. '
+          'RKNNLite releases Python\'s GIL while the NPU runs (a Python busy loop kept 90% of its speed next to an inference thread), so threads are enough; '
           'no multiprocessing needed. Each worker has its own context because one RKNN context must not be used by two threads at once.'),
         BOX('tip', 'Throughput or latency: more workers is not always better',
             P('Measured with the OV8858 at 1280×960 (Python, hands-on step 1):')
